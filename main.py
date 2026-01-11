@@ -1,4 +1,4 @@
-
+from storage import load_user,save_user
 
 def menu():
     print("\n===== USER MANAGMENT SYSTEM =====")
@@ -8,6 +8,8 @@ def menu():
     
 def main():
     print("Welcome to CLI User Managment System")
+    
+    user_data=load_user
 
     while True:
         menu()
