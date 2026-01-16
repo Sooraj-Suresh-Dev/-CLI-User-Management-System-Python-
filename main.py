@@ -1,3 +1,4 @@
+
 import hashlib
 from storage import load_user,save_users
 
@@ -14,7 +15,7 @@ def admin_creation(user_data):
     while True:
         admin_username = input("Enter the admin username: ")
         admin_password = input("Enter the password: ")
-        admin_password=hashlib.sha256(admin_password.encode()).hexdigest()
+        admin_hash_password=hashlib.sha256(admin_password.encode()).hexdigest()
 
         if not admin_username and not admin_password:
             print("\nUsername and password cannot be empty!!\n")
@@ -22,7 +23,7 @@ def admin_creation(user_data):
 
         admin_details={
             "username":[admin_username],
-            "password":[admin_password],
+            "password":[admin_hash_password],
             "role":["admin"]
         }
         user_data["users"].append(admin_details)
