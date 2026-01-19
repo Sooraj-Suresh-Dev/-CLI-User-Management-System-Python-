@@ -40,30 +40,48 @@ def user_login(user_data):
         if not user_username or not user_password:
             print("\nUsername and password cannot be empty!!\n")
             continue
+        user=authentication(user_username,user_hash_password,user_data)
+        if user:
+            print(f"\nLogin successful...\n\nWelcome {user["username"]}")
+            return user
         else:
-            auth=authentication(user_username,user_hash_password,user_data)
-            if not auth[0]==None and not auth[1]==None:
-                break
+            print("\nInvalid username or password\n")
+            break
     
 def authentication(user_username,user_hash_password,user_data):
     found_user =None
-    found_password = None
     for user in user_data["users"]:
         if user["username"]==user_username:
-            found_user=user["username"]
-    for pasw in user_data["users"]:
-        if pasw ["password"]== user_hash_password:
-            found_password=pasw["password"]
-            
-    if found_user==None:
-        print("\n Username not found! \n Enter valid username\n")
-    elif found_password==None:
-        print("\n Password dos'nt match! \n Enter valid password\n")
-    else:
-        print(f"\n Welcome {found_user} ")       
-    return found_user,found_password
-            
-    
+            if user ["password"]== user_hash_password:
+                 found_user=user
+                 return found_user
+            else: 
+                return None
+    return None
+
+def admin_menu(current_user): 
+    while True:
+        print("\n \n 1.   Create User \n 2.   View all users \n 3.   Update user \n 4.   Delete user \n 5.   Logout\n")
+        admin_menu_choice=input("Enter your choice: ")
+        if not admin_menu_choice.isdigit():
+            print("Invalid input! Please enter a number.")
+            continue
+        if admin_menu_choice==5:
+            current_user=None
+            return current_user
+        break
+
+def user_menu(current_user): 
+    while True:
+        print("\n \n 1.   View profile \n 2.   Change password \n 3.   Logout \n")
+        user_menu_choice=input("Enter your choice: ")
+        if not user_menu_choice.isdigit():
+            print("Invalid input! Please enter a number.")
+            continue
+        if user_menu_choice==3:
+            current_user=None
+            return current_user
+        break
 
 
 def main():
@@ -83,14 +101,18 @@ def main():
 
         if choice == 1 :
             print("Login selected\n\n")
-            entered_user=user_login(user_data)
-            
+            current_user=user_login(user_data)
+            if current_user is not None:
+                if current_user["role"]=="admin":
+                    current_user=admin_menu(current_user)
+                elif current_user["role"]=="user":
+                    current_user=user_menu(current_user)
         elif choice == 2:
             print("Exiting program. Goodbye!")
             break
         else:
             print("Invalid choice. Please select 1 or 2 !")
-
+            
 
 
 if __name__ == "__main__":

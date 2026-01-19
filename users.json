@@ -4,6 +4,11 @@
             "username": "sooraj",
             "password": "a258b1cba927e14d813c149b81bee99305495c39d3b2ec428621c355a006f6bb",
             "role": "admin"
+        },
+        {
+            "username": "suresh",
+            "password": "a258b1cba927e14d813c149b81bee99305495c39d3b2ec428621c355a006f6bb",
+            "role": "user"
         }
     ]
 }
