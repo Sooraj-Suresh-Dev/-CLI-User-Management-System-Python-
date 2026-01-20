@@ -59,18 +59,148 @@ def authentication(user_username,user_hash_password,user_data):
                 return None
     return None
 
-def admin_menu(current_user): 
+def admin_menu(current_user,user_data): 
     while True:
         print("\n \n 1.   Create User \n 2.   View all users \n 3.   Update user \n 4.   Delete user \n 5.   Logout\n")
         admin_menu_choice=input("Enter your choice: ")
         if not admin_menu_choice.isdigit():
             print("Invalid input! Please enter a number.")
             continue
+        admin_menu_choice=int(admin_menu_choice)
+        if admin_menu_choice==1:
+            create_user(user_data)
+            continue
+        elif admin_menu_choice==2:
+            view_all_users(user_data)
+            continue
+        elif admin_menu_choice==3:
+            update_user(user_data)
+            continue
+        elif admin_menu_choice==4:
+            delete_user(user_data,current_user)
+            continue
         if admin_menu_choice==5:
             current_user=None
             return current_user
         break
+def create_user(user_data):
+    print("\nWelcome to user creation\n")
+    while True:
+        new_username=input("New username :").strip()
+        new_password=getpass.getpass("Enter the password :").strip()
+        new_hash_password=hashlib.sha256(new_password.encode()).hexdigest()
+        
+        if not new_username or not new_password:
+            print("\nUsername and Password cannot be empty!!\n")
+            continue  
+        
+        for users in user_data["users"]:
+            if users["username"]==new_username:
+                print("\nUsername exists...!!\n")
+                break
+        else:
+            new_role = input("Enter role (admin/user): ").strip().lower()
+            if new_role not in ("admin", "user"):
+                print("Enter a valid role (admin/user)\n")
+                continue
+            new_user = {
+                "username": new_username,
+                "password": new_hash_password,
+                "role": new_role
+            }
 
+            user_data["users"].append(new_user)
+            save_users(user_data)
+            print("\nNew user created successfully\n")
+            break
+    
+def view_all_users(user_data):
+    print("\nDisplay of all users: \n")
+    for user in user_data["users"]:
+        print(f"Username : {user['username']} | Role: { user['role']}")
+
+def update_user(user_data):
+    while True:
+        search_user=input("\nEnter the username to update: ").strip()
+        found_user=None
+        for user in user_data["users"]:
+            if user["username"]==search_user:
+                found_user=user
+                break
+        if found_user is None:
+            print("\nUser not found!!\n")
+            continue
+        print("\nUser found.\n")
+        print(f"Username : {found_user['username']} | Role: { found_user['role']}\n-------------------------\n")
+        print("1.   Update role \n2.   Update password \n3.   cancel \n")
+        update_menu=input("Enter choice:")
+        if not update_menu.isdigit():
+            print("Invalid input! Please enter a choice")
+            continue
+        update_menu=int(update_menu)
+        if update_menu==1:
+            while True:
+                role_update=input("\nEnter new role: ").strip().lower()
+                if role_update not in ("admin", "user"):
+                    print("\nEnter a valid role (admin/user)\n")
+                    continue
+                user["role"]=role_update
+                save_users(user_data)
+                print("\nRole updated successfully.\n")
+                break
+        elif update_menu==2:
+             while True:
+                pass_update=input("\nEnter new password: ").strip()
+                if not pass_update:
+                    print("\nPassword cannot be empty !!!\n")
+                    continue
+                pass_hash_update=hashlib.sha256(pass_update.encode()).hexdigest()
+                user["password"]=pass_hash_update
+                save_users(user_data)
+                print("\nPassword updated successfully.\n")
+                break
+        elif update_menu==3:
+            print("\nGoing back to Admin menu\n")
+        break    
+
+def delete_user(user_data,current_user):
+    while True:
+        search_user=input("\nEnter the username to delete: ").strip()
+        found_user=None
+        for user in user_data["users"]:
+            if user["username"]==search_user:
+                found_user=user
+                break
+        if found_user is None:
+            print("\nUser not found!!\n")
+            break
+        print("\nUser found.\n")
+        print(f"Username : {found_user['username']} | Role: { found_user['role']}\n-------------------------\n")
+        current_rol=found_user["role"]
+        admin_count=0   
+        for role in user_data["users"]:
+            if role["role"]=="admin":
+                admin_count+=1
+        if current_user["username"]==found_user["username"] or admin_count<=1:
+            print("Cannot delete the last remaining admin.")
+        else:
+            while True:
+                confirm_deletion=input("Are you sure ? (yes/no) \n")
+                if confirm_deletion not in ("yes","no"):
+                    print("\nInvalid credential.\n\n")
+                    continue
+                elif confirm_deletion=="yes":
+                    user_data["users"].remove(found_user)
+                    save_users(user_data)
+                    print("\nUser Deleted Succesfully!!")
+                    break
+                elif confirm_deletion=="no":
+                    print("User Deletion Canceled....")
+                    break
+            break
+            
+        
+    
 def user_menu(current_user): 
     while True:
         print("\n \n 1.   View profile \n 2.   Change password \n 3.   Logout \n")
@@ -104,7 +234,7 @@ def main():
             current_user=user_login(user_data)
             if current_user is not None:
                 if current_user["role"]=="admin":
-                    current_user=admin_menu(current_user)
+                    current_user=admin_menu(current_user,user_data)
                 elif current_user["role"]=="user":
                     current_user=user_menu(current_user)
         elif choice == 2:
