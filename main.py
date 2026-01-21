@@ -83,6 +83,7 @@ def admin_menu(current_user,user_data):
             current_user=None
             return current_user
         break
+
 def create_user(user_data):
     print("\nWelcome to user creation\n")
     while True:
@@ -199,21 +200,50 @@ def delete_user(user_data,current_user):
                     break
             break
             
-        
-    
-def user_menu(current_user): 
+def user_menu(current_user,user_data): 
     while True:
         print("\n \n 1.   View profile \n 2.   Change password \n 3.   Logout \n")
         user_menu_choice=input("Enter your choice: ")
         if not user_menu_choice.isdigit():
             print("Invalid input! Please enter a number.")
             continue
-        if user_menu_choice==3:
+        user_menu_choice=int(user_menu_choice)
+        if user_menu_choice==1:
+            view_profile(current_user)
+            continue
+        elif user_menu_choice==2:
+            change_password(current_user,user_data)
+            continue
+        elif user_menu_choice==3:
             current_user=None
             return current_user
+            break
+        else:
+            print("Invalid input!")
+            continue
         break
 
-
+def view_profile(current_user):
+    print("------------------------------\n")
+    print(f"\nUsername: {current_user["username"]} | Role: {current_user["role"]}")
+    print("\n\n------------------------------\n")
+    
+def change_password(current_user,user_data):
+    while True:
+        new_password=getpass.getpass("Enter new Password: ").strip().lower()
+        if new_password is None:
+            print("\nPassword cannot be empty!!\n")
+            continue
+        new_hash_password=hashlib.sha256(new_password.encode()).hexdigest()
+        for user in user_data["users"]:
+            if user["username"]==current_user["username"]:
+                pasw=user
+                break
+        user["password"]=new_hash_password
+        save_users(user_data)
+        print("\nPassword changed sucessfully!!\n")
+        break
+    
 def main():
     print("\nWelcome to CLI User Managment System")
 
@@ -236,7 +266,7 @@ def main():
                 if current_user["role"]=="admin":
                     current_user=admin_menu(current_user,user_data)
                 elif current_user["role"]=="user":
-                    current_user=user_menu(current_user)
+                    current_user=user_menu(current_user,user_data)
         elif choice == 2:
             print("Exiting program. Goodbye!")
             break
